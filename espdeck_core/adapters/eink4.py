@@ -212,6 +212,13 @@ def _apply_base_patches(output: Path, profile: DeviceProfile) -> None:
                 if ln.strip() and not ln.strip().startswith("#")
             ]
             override_keys = {ln.split("=", 1)[0] for ln in frag_lines if "=" in ln}
+            formatted_lines = []
+            for ln in frag_lines:
+                if "=" in ln:
+                    k, v = ln.split("=", 1)
+                    formatted_lines.append(f"# {k} is not set" if v == "n" else f"{k}={v}")
+                else:
+                    formatted_lines.append(ln)
             kept = []
             for ln in sdk_path.read_text(encoding="utf-8").splitlines():
                 key = ln.split("=", 1)[0] if ln.startswith("CONFIG_") else (
@@ -222,9 +229,9 @@ def _apply_base_patches(output: Path, profile: DeviceProfile) -> None:
                 kept.append(ln)
             kept.append("")
             kept.append("# --- ESPDECK SDKCONFIG OVERRIDES ---")
-            kept.extend(frag_lines)
+            kept.extend(formatted_lines)
             sdk_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
-            print(f"[eink4] Merged sdkconfig fragment: {frag_raw} ({len(frag_lines)} keys)")
+            print(f"[eink4] Merged sdkconfig fragment: {frag_raw} ({len(formatted_lines)} keys)")
 
     stamp.write_text("ok\n", encoding="utf-8")
 
